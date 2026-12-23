@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KontrakKu — Proof-of-Delivery Escrow on Stellar</title>
+<style>
+  :root{--bg:#070b16;--panel:#0e1626;--line:#1e2c47;--txt:#e8eefc;--mut:#93a4c4;--acc:#ffb454;--acc2:#4dd0a6;--bad:#ff6b7a}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1b2c52 0,var(--bg) 55%);color:var(--txt)}
+  header{padding:48px 24px 8px;max-width:1080px;margin:auto}
+  .badge{display:inline-block;padding:4px 12px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;font-size:12px;letter-spacing:.14em}
+  h1{font-size:clamp(34px,6vw,58px);margin:14px 0 6px;line-height:1.02} h1 span{color:var(--acc)}
+  .sub{color:var(--mut);max-width:720px;font-size:17px;line-height:1.55}
+  main{max-width:1080px;margin:auto;padding:24px;display:grid;gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:linear-gradient(160deg,var(--panel),#0a1120);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+  .card p{color:var(--mut);margin:0;line-height:1.5;font-size:14px}
+  .role-client h3{color:var(--acc)} .role-free h3{color:var(--acc2)} .role-arb h3{color:#b79cff}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .step{background:#12203c;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:14px}
+  .arrow{color:var(--acc);font-weight:700}
+  code{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;color:#cfe0ff}
+  a{color:var(--acc2)} .mut{color:var(--mut);font-size:13px}
+  button{background:var(--acc);border:0;color:#191104;font-weight:700;padding:11px 20px;border-radius:10px;cursor:pointer;font-size:15px}
+  button:hover{filter:brightness(1.08)} pre{background:#05080f;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}
+  .status{font-size:26px;font-weight:800;color:var(--acc2)}
+  footer{max-width:1080px;margin:auto;padding:8px 24px 48px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">STELLAR TESTNET · SOROBAN</span>
+  <h1>KontrakKu<br><span>Proof-of-Delivery Escrow</span></h1>
+  <p class="sub">Freelancers in Indonesia get paid by clients abroad — and both sides fear the same
+  moment: work delivered, money uncertain. KontrakKu locks milestone funds on Stellar and releases
+  them only against a hash-bound proof of delivery: client approval, a silence timeout, or an
+  arbiter's decision. Escrow state is readable by machines, so a payment agent can verify
+  “proof submitted, not yet approved” before moving anything.</p>
+</header>
+<main>
+  <section class="grid">
+    <div class="card role-client"><h3>Client</h3><p>Creates the escrow and locks funds (<code>create</code> → <code>fund</code>).
+      Approves delivered work, or disputes. Gets a refund if no proof arrives by the deadline.</p></div>
+    <div class="card role-free"><h3>Freelancer</h3><p>Submits proof of delivery: SHA-256 hash of the deliverable + URI
+      (<code>submit_proof</code>). If the client goes silent past the review window, claims by timeout.</p></div>
+    <div class="card role-arb"><h3>Arbiter</h3><p>Only acts on dispute. Freezing stops every release path;
+      the arbiter releases to the freelancer or refunds the client (<code>resolve</code>).</p></div>
+  </section>
+
+  <section class="card">
+    <h3 style="color:var(--acc)">Live flow</h3>
+    <div class="flow">
+      <span class="step">1 · create</span><span class="arrow">→</span>
+      <span class="step">2 · fund (lock)</span><span class="arrow">→</span>
+      <span class="step">3 · submit_proof (hash)</span><span class="arrow">→</span>
+      <span class="step">4 · approve / timeout / dispute</span><span class="arrow">→</span>
+      <span class="step">5 · released ✓</span>
+    </div>
+    <p class="mut" style="margin-top:14px">Contract (testnet): <code id="cid">__CONTRACT_ID__</code><br>
+    <a id="explorer" href="#" target="_blank" rel="noopener">View on Stellar Expert (testnet)</a></p>
+  </section>
+
+  <section class="card">
+    <h3 style="color:var(--acc2)">Read live escrow state from testnet</h3>
+    <p class="mut">This calls the deployed contract's <code>count()</code> and <code>get(0)</code> via Soroban RPC
+    simulation — no wallet needed, exactly how a payment agent would check.</p>
+    <p><button id="read">Read escrow #0</button></p>
+    <div class="status" id="statusline"></div>
+    <pre id="out">Press the button to query the live contract…</pre>
+  </section>
+</main>
+<footer>KontrakKu · Stellar Hacks: Full Orbit · testnet only, no real funds. Source + one-command demo in the repo README.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17/dist/stellar-sdk.min.js"></script>
+<script>
+const CONTRACT_ID = "__CONTRACT_ID__";
+document.getElementById("explorer").href =
+  "https://stellar.expert/explorer/testnet/contract/" + CONTRACT_ID;
+const STATUS = ["Created","Funded","ProofSubmitted","Disputed","Released","Refunded"];
+document.getElementById("read").onclick = async () => {
+  const out = document.getElementById("out");
+  out.textContent = "Querying Soroban RPC (testnet)…";
+  try {
+    const sdk = window.StellarSdk;
+    const server = new sdk.rpc.Server("https://soroban-testnet.stellar.org");
+    const source = await server.getAccount(
+      "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF").catch(() => null);
+    const acct = source || new sdk.Account(
+      "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF", "0");
+    const contract = new sdk.Contract(CONTRACT_ID);
+    async function sim(fn, ...args) {
+      const tx = new sdk.TransactionBuilder(acct, {
+        fee: "100", networkPassphrase: sdk.Networks.TESTNET })
+        .addOperation(contract.call(fn, ...args)).setTimeout(30).build();
+      const res = await server.simulateTransaction(tx);
+      if (sdk.rpc.Api.isSimulationError(res)) throw new Error(res.error);
+      return sdk.scValToNative(res.result.retval);
+    }
+    const count = await sim("count");
+    const escrow = await sim("get", sdk.nativeToScVal(0, { type: "u64" }));
+    document.getElementById("statusline").textContent =
+      "Escrow #0: " + (STATUS[escrow.status] ?? escrow.status);
+    out.textContent = JSON.stringify(
+      { escrows_total: Number(count), escrow_0: escrow },
+      (k, v) => typeof v === "bigint" ? v.toString() : v, 2);
+  } catch (e) {
+    out.textContent = "Read failed: " + e.message +
+      "\n(If the contract id above is still a placeholder, deployment has not run yet.)";
+  }
+};
+</script>
+</body>
+</html>
