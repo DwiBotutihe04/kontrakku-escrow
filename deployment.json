@@ -1,1 +1,34 @@
-{"contract_id":null,"demo_identities":{"arbiter":"GDR55Z4SFZZDQX4L36O7353UQTOQFHBGWH5POUNXVJDFLOID7HQYCFIJ","client":"GAEEJL45C3HLBEYAMFX4JMFSPCPKYSIXJUL6YAVNSSTSJIIBXS7P7OQH","freelancer":"GBQ7NDTPC6BXGW6NZ7WFQ7B4NLGOSZXGJE4G2OTWN4RQGT22DEXMDJMV"},"native_token_sac":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC","network":"testnet","notes":"Contract builds (stellar-cli 30.0.1, soroban-sdk 30.0.0) and 9/9 unit tests pass. On 2026-12-23 the build VM could not reach any public Soroban testnet RPC endpoint (SDF, Gateway, Tatum, Liquify all timed out; Horizon + Friendbot reachable, client account funded). Run ./scripts/demo.sh from a network that can reach soroban-testnet.stellar.org to deploy and execute the full flow; it prints the contract id and final state to record here.","status":"deploy_pending_rpc_unreachable_from_build_vm","wasm_hash":"2f62cf11c0cfabab1ae2c894a23e841bc0e74f6a1885862087c32e319b01eaf0","wasm_size_bytes":7233}
+{
+  "status": "deployed_testnet",
+  "network": "testnet",
+  "contract_id": "CDUK2TSJD7YRCKKYZKZOYFWXUP76ZKAVLCA2IVLFAWDSH5U77HAUEIM2",
+  "explorer": "https://stellar.expert/explorer/testnet/contract/CDUK2TSJD7YRCKKYZKZOYFWXUP76ZKAVLCA2IVLFAWDSH5U77HAUEIM2",
+  "deployed_at": "2026-12-24T03:09:44Z",
+  "wasm_hash": "2f62cf11c0cfabab1ae2c894a23e841bc0e74f6a1885862087c32e319b01eaf0",
+  "wasm_size_bytes": 7233,
+  "native_token_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "demo_identities": {
+    "client": "GAEEJL45C3HLBEYAMFX4JMFSPCPKYSIXJUL6YAVNSSTSJIIBXS7P7OQH",
+    "freelancer": "GBQ7NDTPC6BXGW6NZ7WFQ7B4NLGOSZXGJE4G2OTWN4RQGT22DEXMDJMV",
+    "arbiter": "GDR55Z4SFZZDQX4L36O7353UQTOQFHBGWH5POUNXVJDFLOID7HQYCFIJ"
+  },
+  "escrow_id": 0,
+  "proof_hash": "23befec9fc8155015c95b8d0abd01e0d7a1c0dfe0f43ba01f03d7fd959a7d30b",
+  "tx_hashes": {
+    "upload_wasm": "ec09b61b9018b8b455f3221f013db44eef72f0f3b56c0c8431a97d31ffd46df8",
+    "deploy": "9e240897d030397155869c1de69a8c78d808bc3844a041e175ef558f5a13dda2",
+    "create": "d22b9387126fced2f0e8716ac374ecdcf17fdc10500404218092fdc4d471a064",
+    "fund": "8da1135793a713c46ff20086df5f6a6d56d79c05b924e61469347dcf87cc6ec7",
+    "submit_proof": "7e8d3784e529856b0d9a6902108fffe54c1181f030f7441fda5e92eb90274711",
+    "approve": "827ddff636bcf0bcdbdc954d08d9667b90c14d778706cbab5e82282349e2817f"
+  },
+  "final_state": {
+    "amount": "10000000",
+    "status": 4,
+    "status_name": "Released",
+    "title": "Logo design milestone",
+    "proof_uri": "ipfs://deliverable-v1",
+    "review_window": 3600
+  },
+  "verified": "Horizon testnet deploy+approve successful=True; contract get(0) status=4 Released, count=1 (2026-12-24)"
+}

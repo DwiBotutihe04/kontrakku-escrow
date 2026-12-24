@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KontrakKu — Proof-of-Delivery Escrow on Stellar</title>
 <style>
-  :root{--bg:#070b16;--panel:#0e1626;--line:#1e2c47;--txt:#e8eefc;--mut:#93a4c4;--acc:#ffb454;--acc2:#4dd0a6;--bad:#ff6b7a}
+  :root{--bg:#05070D;--panel:#0b1220;--line:#1c2f52;--txt:#eef4ff;--mut:#9db4d8;--acc:#3D8BFF;--acc2:#4dd0a6;--bad:#ff6b7a}
   *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1b2c52 0,var(--bg) 55%);color:var(--txt)}
   header{padding:48px 24px 8px;max-width:1080px;margin:auto}
   .badge{display:inline-block;padding:4px 12px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;font-size:12px;letter-spacing:.14em}
@@ -22,7 +22,7 @@
   .arrow{color:var(--acc);font-weight:700}
   code{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;color:#cfe0ff}
   a{color:var(--acc2)} .mut{color:var(--mut);font-size:13px}
-  button{background:var(--acc);border:0;color:#191104;font-weight:700;padding:11px 20px;border-radius:10px;cursor:pointer;font-size:15px}
+  button{background:var(--acc);border:0;color:#fff;font-weight:700;padding:11px 20px;border-radius:10px;cursor:pointer;font-size:15px}
   button:hover{filter:brightness(1.08)} pre{background:#05080f;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}
   .status{font-size:26px;font-weight:800;color:var(--acc2)}
   footer{max-width:1080px;margin:auto;padding:8px 24px 48px;color:var(--mut);font-size:13px}
@@ -57,7 +57,7 @@
       <span class="step">4 · approve / timeout / dispute</span><span class="arrow">→</span>
       <span class="step">5 · released ✓</span>
     </div>
-    <p class="mut" style="margin-top:14px">Contract (testnet): <code id="cid">__CONTRACT_ID__</code><br>
+    <p class="mut" style="margin-top:14px">Contract (testnet): <code id="cid">CDUK2TSJD7YRCKKYZKZOYFWXUP76ZKAVLCA2IVLFAWDSH5U77HAUEIM2</code><br>
     <a id="explorer" href="#" target="_blank" rel="noopener">View on Stellar Expert (testnet)</a></p>
   </section>
 
@@ -69,12 +69,27 @@
     <div class="status" id="statusline"></div>
     <pre id="out">Press the button to query the live contract…</pre>
   </section>
+
+  <section class="grid">
+    <div class="card"><div class="status">9/9</div><p>unit tests green — every release path + rejection</p></div>
+    <div class="card"><div class="status">1 XLM</div><p>locked → proof-bound → released on testnet, escrow #0</p></div>
+    <div class="card"><div class="status">Released ✓</div><p>final on-chain status, readable by any payment agent</p></div>
+  </section>
+  <section class="card">
+    <h3 style="color:var(--acc)">On-chain evidence (testnet, 24 Dec 2026)</h3>
+    <p class="mut">
+    deploy <a href="https://stellar.expert/explorer/testnet/tx/9e240897d030397155869c1de69a8c78d808bc3844a041e175ef558f5a13dda2">9e240897…</a> ·
+    create <a href="https://stellar.expert/explorer/testnet/tx/d22b9387126fced2f0e8716ac374ecdcf17fdc10500404218092fdc4d471a064">d22b9387…</a> ·
+    fund <a href="https://stellar.expert/explorer/testnet/tx/8da1135793a713c46ff20086df5f6a6d56d79c05b924e61469347dcf87cc6ec7">8da11357…</a> ·
+    submit_proof <a href="https://stellar.expert/explorer/testnet/tx/7e8d3784e529856b0d9a6902108fffe54c1181f030f7441fda5e92eb90274711">7e8d3784…</a> ·
+    approve <a href="https://stellar.expert/explorer/testnet/tx/827ddff636bcf0bcdbdc954d08d9667b90c14d778706cbab5e82282349e2817f">827ddff6…</a></p>
+  </section>
 </main>
 <footer>KontrakKu · Stellar Hacks: Full Orbit · testnet only, no real funds. Source + one-command demo in the repo README.</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17/dist/stellar-sdk.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.1.0/dist/stellar-sdk.min.js"></script>
 <script>
-const CONTRACT_ID = "__CONTRACT_ID__";
+const CONTRACT_ID = "CDUK2TSJD7YRCKKYZKZOYFWXUP76ZKAVLCA2IVLFAWDSH5U77HAUEIM2";
 document.getElementById("explorer").href =
   "https://stellar.expert/explorer/testnet/contract/" + CONTRACT_ID;
 const STATUS = ["Created","Funded","ProofSubmitted","Disputed","Released","Refunded"];
@@ -103,7 +118,7 @@ document.getElementById("read").onclick = async () => {
       "Escrow #0: " + (STATUS[escrow.status] ?? escrow.status);
     out.textContent = JSON.stringify(
       { escrows_total: Number(count), escrow_0: escrow },
-      (k, v) => typeof v === "bigint" ? v.toString() : v, 2);
+      (k, v) => typeof v === "bigint" ? v.toString() : (v && v.type === "Buffer" ? Array.from(v.data).map(b=>b.toString(16).padStart(2,"0")).join("") : v), 2);
   } catch (e) {
     out.textContent = "Read failed: " + e.message +
       "\n(If the contract id above is still a placeholder, deployment has not run yet.)";
